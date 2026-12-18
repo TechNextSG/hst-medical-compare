@@ -49,11 +49,25 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tog i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
 .tog[aria-checked="true"] i{background:var(--accent)}
 .tog[aria-checked="true"] i::after{transform:translateX(12px)}
+.tog + .tog{padding-left:12px}
 
-.stage{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 20px 16px}
+/* panes share one row grid (subgrid), so the header, every note row and the view line up across both sides */
+.stage{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(6,auto) minmax(0,1fr);column-gap:14px;row-gap:0;padding:14px 20px 16px}
 .stage.one{grid-template-columns:1fr}
-.pane{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.stage.one .pane{grid-area:1/1}
+.pane{grid-row:1/-1;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);min-width:0;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stage.one .pane{grid-area:1/1/-1/2}
+
+/* comparison notes, one row per topic, same order on both sides */
+.note{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:start;padding:5px 14px;margin:0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--ink-2)}
+.note dt{margin:0;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);padding-top:3px}
+.note dd{margin:0;min-width:0}
+.note b{color:var(--ink);font-weight:700}
+.note .st{display:inline-block;font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:6px;margin-right:6px}
+.p-old .note .st{background:#eceef1;color:var(--old)}
+.p-new .note .st{background:var(--tint);color:var(--accent-2)}
+.note:nth-of-type(odd){background:#fafafb}
+.stage.notes-off .note{display:none}
+.pane > .view{grid-row:-2/-1}
 .stage.one .pane[hidden-pane]{visibility:hidden;pointer-events:none}
 .head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);min-width:0}
 .tag{flex:none;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:4px 9px;border-radius:6px}
@@ -88,6 +102,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   .flip kbd{display:none}
   .stage.phone .view iframe{border-radius:0;box-shadow:none}
   .hide-sm{display:none !important}
+  .note{grid-template-columns:96px minmax(0,1fr);padding:6px 12px;font-size:12.5px}
 }
 @media (max-width:520px){ .brand h1 .lg{display:none} .brand h1 .sm{display:inline} .seg button{padding:7px 12px} }
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
@@ -113,6 +128,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <nav class="pages" aria-label="Page to compare">
   <span class="lbl hide-sm">Page</span>
   <div class="chips" id="chips"></div>
+  <button class="tog" id="notes" role="switch" aria-checked="true" title="Show or hide the comparison notes above each design"><i></i><span>Notes</span></button>
   <button class="tog" id="sync" role="switch" aria-checked="true" title="When you click a link on either side, the other side opens the matching page"><i></i><span>Follow my clicks</span></button>
 </nav>
 
@@ -123,6 +139,12 @@ button{font:inherit;color:inherit;cursor:pointer}
       <span class="addr" id="aOld">1st version</span>
       <a class="open" id="oOld" href="/hst-medical-website/" target="_blank" rel="noopener">Open ↗</a>
     </div>
+      <dl class="note"><dt>Standing</dt><dd><span class="st">Not going ahead</span>Outside the RFP brief. Kept for reference.</dd></dl>
+      <dl class="note"><dt>What it is</dt><dd>A <b>new custom WordPress theme</b>: a full redesign of every page.</dd></dl>
+      <dl class="note"><dt>RFP fit</dt><dd><b>Outside the brief:</b> adds theme templates, scripts and a setup plugin.</dd></dl>
+      <dl class="note"><dt>Install</dt><dd>Theme zip + one-click setup plugin (pages, 80 products, delivery rates).</dd></dl>
+      <dl class="note"><dt>Content &amp; links</dt><dd>New copy. 85 product links become 51 pages (redirect list ready).</dd></dl>
+      <dl class="note"><dt>Tested</dt><dd>Two empty local WordPress 7.2 sites, 16 Dec 2026.</dd></dl>
     <div class="view busy" id="vOld"><iframe id="fOld" title="1st version" loading="eager"></iframe><div class="load">Loading the 1st version…</div></div>
   </section>
   <section class="pane p-new" id="pNew" aria-label="New design (v4)">
@@ -131,6 +153,12 @@ button{font:inherit;color:inherit;cursor:pointer}
       <span class="addr" id="aNew">v4</span>
       <a class="open" id="oNew" href="/hst-medical-website-refresh/mockup-v4/" target="_blank" rel="noopener">Open ↗</a>
     </div>
+      <dl class="note"><dt>Standing</dt><dd><span class="st">Chosen version</span>Phase 1 design files compiled 17 Dec 2026.</dd></dl>
+      <dl class="note"><dt>What it is</dt><dd>A <b>restyle of the current hstmedical.com</b>: same pages, same content.</dd></dl>
+      <dl class="note"><dt>RFP fit</dt><dd><b>Meets the brief, 8 of 8:</b> GeneratePress .json + .css only, native EasyCart.</dd></dl>
+      <dl class="note"><dt>Install</dt><dd>2 GeneratePress files + 1 CSS + graphics, about 20 min (needs GP Premium).</dd></dl>
+      <dl class="note"><dt>Content &amp; links</dt><dd>Every word stays editable in WordPress. All current links stay the same.</dd></dl>
+      <dl class="note"><dt>Tested</dt><dd>Local WordPress 7.2 + GeneratePress 3.6.1 + EasyCart 6.0.9, 85 products, 17 Dec 2026.</dd></dl>
     <div class="view busy" id="vNew"><iframe id="fNew" title="New design (v4)" loading="eager"></iframe><div class="load">Loading the new design…</div></div>
   </section>
 </main>
@@ -306,6 +334,9 @@ button{font:inherit;color:inherit;cursor:pointer}
       e.preventDefault(); st.show = st.show==="new"?"old":"new"; applyLayout();
     }
   });
+  var notes=$("notes");
+  if (small.matches || q.get("notes")==="off"){ stage.classList.add("notes-off"); notes.setAttribute("aria-checked","false"); }
+  notes.onclick=function(){ var off=stage.classList.toggle("notes-off"); notes.setAttribute("aria-checked",!off); requestAnimationFrame(fit); };
   var sync=$("sync");
   sync.onclick=function(){ st.sync=!st.sync; sync.setAttribute("aria-checked",st.sync); };
   small.addEventListener("change",function(m){ if(m.matches){ st.view="one"; applyLayout(); } });
