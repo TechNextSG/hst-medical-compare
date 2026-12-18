@@ -190,13 +190,28 @@ button{font:inherit;color:inherit;cursor:pointer}
     ["Article",      "/blog/balm-creme-liniment-or-patch/", "/qa-understanding-topical-balms-for-aches-and-pains/"],
     ["About",        "/about/",                             "/about/"],
     ["Contact",      "/contact/",                           "/contact/"],
+    ["Where to buy", "/where-to-buy/",                      "/availability/"],
     ["Resellers",    "/resellers/",                         "/reseller/"],
     ["Cart",         "/cart/",                              "/cart/"]
   ];
   // v4 store categories -> 1st version shop categories (only where they match)
   var CATS = {"cough-cold-flu":"cough-cold-flu","pain-relief":"pain-relief","pain-relief-products":"pain-relief",
     "rheuma-salve-pain-relief":"traditional-pain-relief","immunity":"immunity-allergy","zoo-vite-kids":"kids"};
-  var SAME = {"about":"about","contact":"contact","cart":"cart","reseller":"resellers","privacy-policy":"privacy"};
+  // one-level v4 pages (menu, footer, matching posts) -> 1st version page
+  var V4TOP = {"pain-relief":"/shop/pain-relief/","cold-cough-flu":"/shop/cough-cold-flu/","chronic-acute-pain":"/shop/pain-relief/",
+    "availability":"/where-to-buy/","about":"/about/","contact":"/contact/","cart":"/cart/","reseller":"/resellers/",
+    "privacy-policy":"/privacy/","blog-results":"/blog/",
+    "qa-understanding-topical-balms-for-aches-and-pains":"/blog/balm-creme-liniment-or-patch/",
+    "power-of-topical-pain-relief-balm":"/blog/balm-creme-liniment-or-patch/",
+    "tcm-herbs-for-preventing-colds-flu":"/blog/cough-cold-or-flu-which-remedy/",
+    "hst-medical-halal-products":"/blog/what-gmp-and-halal-mean/",
+    "halal-supplements-are-gaining-popularity-in-the-middle-east-and-asean":"/blog/what-gmp-and-halal-mean/"};
+  // 1st version pages -> v4 page
+  var OLDTOP = {"where-to-buy":"/availability/","resellers":"/reseller/","about":"/about/","contact":"/contact/","cart":"/cart/",
+    "checkout":"/cart/","privacy":"/privacy-policy/","brands":"/about/","blog":"/blog-results/"};
+  var OLDPOST = {"balm-creme-liniment-or-patch":"/qa-understanding-topical-balms-for-aches-and-pains/",
+    "cough-cold-or-flu-which-remedy":"/tcm-herbs-for-preventing-colds-flu/",
+    "what-gmp-and-halal-mean":"/hst-medical-halal-products/"};
   var PROD = {}; // v4 product slug -> 1st version product slug (from WP-REDIRECTS.csv)
 
   var W = {desktop:1440, phone:390};
@@ -216,26 +231,29 @@ button{font:inherit;color:inherit;cursor:pointer}
   function inv(o){ var r={}; for (var k in o) if(!(o[k] in r)) r[o[k]]=k; return r; }
 
   // translate a page path from one design to the other; null = no match, leave the other side alone
-  function toOld(p){
+  function toOld(p, doc){
     for (var i=0;i<PAGES.length;i++) if (PAGES[i][2]===p) return PAGES[i][1];
     var s=seg(p);
+    if (!s.length) return "/";
     if (s[0]==="store"){
       if (!s[1]) return "/shop/";
       if (PROD[s[1]]) return "/products/"+PROD[s[1]]+"/";
       if (CATS[s[1]]) return "/shop/"+CATS[s[1]]+"/";
       return "/shop/";
     }
-    if (s.length===1 && SAME[s[0]]) return "/"+SAME[s[0]]+"/";
-    if (s.length===1) return "/blog/"; // a v4 blog post: show the 1st version's journal
+    if (s.length===1 && V4TOP[s[0]]) return V4TOP[s[0]];
+    // any other blog post on v4: show the 1st version's journal
+    try{ if (doc && doc.body && doc.body.classList.contains("single-post")) return "/blog/"; }catch(e){}
     return null;
   }
   function toNew(p){
     for (var i=0;i<PAGES.length;i++) if (PAGES[i][1]===p) return PAGES[i][2];
-    var s=seg(p), ip=inv(PROD), ic=inv(CATS), is=inv(SAME);
+    var s=seg(p), ip=inv(PROD), ic=inv(CATS);
+    if (!s.length) return "/";
     if (s[0]==="shop") return s[1] && ic[s[1]] ? "/store/"+ic[s[1]]+"/" : "/store/";
-    if (s[0]==="products" && s[1]) return ip[s[1]] ? "/store/"+ip[s[1]]+"/" : "/store/";
-    if (s[0]==="blog") return "/blog-results/";
-    if (s.length===1 && is[s[0]]) return "/"+is[s[0]]+"/";
+    if (s[0]==="products") return s[1] && ip[s[1]] ? "/store/"+ip[s[1]]+"/" : "/store/";
+    if (s[0]==="blog" && s[1]) return OLDPOST[s[1]] || "/blog-results/";
+    if (s.length===1 && OLDTOP[s[0]]) return OLDTOP[s[0]];
     return null;
   }
 
@@ -288,7 +306,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     if (p===want[key]) { want[key]=""; markChips(); setAddr(); saveURL(); return; } // we sent it there
     // the visitor clicked a link on this side
     if (st.sync){
-      var other = side==="old" ? toNew(p) : toOld(p);
+      var other = side==="old" ? toNew(p) : toOld(p, fNew.contentDocument);
       if (other){ if (side==="old") { if (other!==cur.neu) loadNew(other); } else { if (other!==cur.old) loadOld(other); } }
     }
     markChips(); setAddr(); saveURL();
